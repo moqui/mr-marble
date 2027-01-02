@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Buy${defaultGetReturnLabels ? ' with return labels' : ''}. Destination: ${selectedPrinter?.label || 'No automatic printing'}." type="p"/>
         <label text="${rates?.packageCount ?? 0} package(s), ${rates?.weighedCount ?? 0} weighed, ${rates?.totalWeight ?? 0} in all" type="p"/>
         <section-iterate name="ProviderErrors" list="providerErrors" entry="providerError"><widgets>
-            <label text="${providerError.provider}: ${providerError.reasonCode} ${providerError.message || ''}" type="p" style="text-warning"/>
+            <label text="${providerError.provider}: ${providerError.message || providerError.reasonCode}" type="p" style="text-warning"/>
         </widgets></section-iterate>
         <!-- hemp: mr-marble:outline/ShipShipment#e9r4o -->
         <form-list name="RateRows" list="rateRows" skip-form="true" paginate="false">

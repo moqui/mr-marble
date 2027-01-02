@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
             <section name="ChangeConflictsSection" condition="changeConflicts.length"><widgets>
                 <label text="Conflicts" type="strong" style="text-danger"/>
                 <section-iterate name="ChangeConflictIterate" list="changeConflicts" entry="conflict"><widgets>
-                    <label text="${conflict.code}: ${conflict.message}" type="div" style="text-danger"/>
+                    <label text="${conflict.message || conflict.code}" type="div" style="text-danger"/>
                 </widgets></section-iterate>
             </widgets></section>
             <label text="${ec.l10n.localize('Held')}: ${preview.heldText}" condition="preview?.heldText" type="div" style="text-warning"/>
