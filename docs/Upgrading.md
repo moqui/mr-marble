@@ -400,3 +400,18 @@ A notice goes to who holds its permission, and opens in Marble only for who may 
 open it for Full, or for who has a second group: a credit hold to release is told to Money, which has no Order screens; a bill's
 match exception to Buy, which has no Accounting; and a production run's cost to review to Money, which has no Manufacturing. The
 others keep the topic's own link, as before.
+
+## The notices of a refused purchase approval and payment open in Marble (January 2027)
+
+Who asked for the approval of a purchase, or proposed a payment that needs validation, is told when it was refused, and why. The notice
+opens the order, the supplier or the payment in Marble for who may not open it in BOSS. Marble's links are seed data, and the topics are
+Mantle's initial data. With the server stopped, load both (mr-mantle `docs/Upgrading.md` says what its files write, and that
+Accounting.xml starts the job that removes the gateway cards of ended payment methods):
+
+```
+moqui load types=seed
+moqui load location=runtime/components/addon/mr-mantle/data/15-seed-initial/Purchasing.xml
+moqui load location=runtime/components/addon/mr-mantle/data/15-seed-initial/Accounting.xml
+```
+
+A new line of a draft purchase order with an entered price asks for the reason of the price, as an edit of the line does.
