@@ -41,9 +41,15 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition-include name="searchPartyList" location="component://mr-marble/template/party/PartyForms.xml"/>
 
+    <actions>
+        <!-- an approved purchase request still takes an assignee -->
+        <set field="requestParties" from="ec.resource.script('component://mr-mantle/service/mantle/request/RequestPartyPeriods.js')"/>
+        <set field="mayAssign" from="requestParties.mayChange(requestId, 'Assignee')"/>
+        <set field="mayChangeParties" from="mayAssign &amp;&amp; requestParties.mayChange(requestId, null)"/>
+    </actions>
     <widgets>
         <context record-entity="mantle.request.Request" record-id="${requestId}" title="Request ${requestId}"/>
-        <container-dialog id="AddUserDialog" button-text="Add Party">
+        <container-dialog id="AddUserDialog" button-text="Add Party" condition="mayAssign">
             <!-- hemp: mr-marble:outline/Requests#e4cof -->
             <form-single name="AddUserForm" transition="addUser">
                 <field name="requestId"><default-field><hidden/></default-field></field>
@@ -105,7 +111,8 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="receiveNotifications"><default-field title="Notifications">
                 <drop-down no-current-selected-key="N"><option key="Y"/><option key="N"/></drop-down>
             </default-field></field>
-            <field name="submitButton"><default-field title="Update"><submit/></default-field></field>
+            <field name="submitButton"><conditional-field title="Update" condition="roleTypeId === 'Assignee' ? mayAssign : mayChangeParties">
+                <submit/></conditional-field><default-field title=""><ignored/></default-field></field>
         </form-list>
     </widgets>
 </screen>

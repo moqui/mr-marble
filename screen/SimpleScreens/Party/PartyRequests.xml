@@ -48,10 +48,16 @@ along with this software (see the LICENSE.md file). If not, see
             <econdition field-name="statusId" operator="not-in" value="ReqCompleted,ReqCancelled"/>
             <econdition field-name="requestTypeEnumId" operator="not-equals" value="RqtHrCase" or-null="true"/>
             <order-by field-name="-requestDate"/></entity-find>
-        <set field="openRequestList" from="Array.from(openRequestList).filter((row) =&gt; !recordScope.requestHidden(row.requestId))"/>
+        <!-- and only one whose parties the user may change is offered -->
+        <set field="requestParties" from="ec.resource.script('component://mr-mantle/service/mantle/request/RequestPartyPeriods.js')"/>
+        <script><![CDATA[
+            const shown = Array.from(openRequestList).filter(row => !recordScope.requestHidden(row.requestId))
+            const changeable = new Set(requestParties.changeable(shown.map(row => row.requestId), 'Assignee'))
+            openRequestList = shown.filter(row => changeable.has(row.requestId))
+        ]]></script>
     </actions>
     <widgets>
-        <container-dialog id="AddUserDialog" button-text="Add to Request">
+        <container-dialog id="AddUserDialog" button-text="Add to Request" condition="openRequestList.length">
             <!-- hemp: mr-marble:outline/PartyActivity#e77c4 -->
             <form-single name="AddUserForm" transition="addUser">
                 <field name="partyId"><default-field><hidden/></default-field></field>
@@ -82,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- hemp: mr-marble:outline/PartyActivity#e77c4 -->
         <form-list name="UpdateUserForm" list="rapList" transition="updateUser">
+            <row-actions><set field="mayUpdate" from="requestParties.mayChange(requestId, roleTypeId)"/></row-actions>
             <field name="requestPartyId"><default-field><hidden/></default-field></field>
             <field name="partyId"><default-field><hidden/></default-field></field>
 
@@ -100,7 +107,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <drop-down no-current-selected-key="N"><option key="Y"/><option key="N"/></drop-down>
             </default-field></field>
 
-            <field name="submitButton"><default-field title="Update"><submit/></default-field></field>
+            <field name="submitButton"><conditional-field title="Update" condition="mayUpdate"><submit/></conditional-field>
+                <default-field title=""><ignored/></default-field></field>
         </form-list>
     </widgets>
 </screen>
