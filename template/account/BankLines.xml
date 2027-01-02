@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <!-- A statement file imported with a review before commit (plan/MR-Upgrade.md §6.11 C): Mantle's review#StatementImport reads
-        a BAI2, OFX or CSV file (a CSV with its column mapping) and keeps each row as new, a duplicate or rejected with its
+        a BAI2, OFX, CAMT.053, QIF or CSV file (a CSV with its column mapping, a QIF with the order of its days) and keeps each row as new, a duplicate or rejected with its
         error, nothing stored as a line yet; the page comes back with the review (get#StatementImport), and Commit is
         commit#StatementImport, each new row a line in its own transaction, one that fails named. Both need bank
         reconciliation for the bank account (check#BankAccess reconcile). The upload is the browser's; the review and the
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="reviewStatementImport" method="post">
         <service-call name="mantle.account.ReconciliationServices.review#StatementImport" out-map="reviewed"
                 in-map="{paymentMethodId:paymentMethodId, formatEnumId:formatEnumId, statementFile:statementFile,
-                    statementText:(statementFile ? null : statementText || null),
+                    statementText:(statementFile ? null : statementText || null), fileAccount:fileAccount || null,
                     dateColumn:dateColumn || null, amountColumn:amountColumn || null, debitColumn:debitColumn || null,
                     creditColumn:creditColumn || null, descriptionColumn:descriptionColumn || null, memoColumn:memoColumn || null,
                     referenceColumn:referenceColumn || null, dateFormat:dateFormat || 'yyyy-MM-dd', hasHeader:hasHeader || null,
@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- the review's id alone: neither the file's text nor its mapping goes back in the page's address -->
         <default-response url="." parameter-map="{statementImportId:reviewed.statementImportId, statementText:'', statementFile:'',
                 formatEnumId:'', dateColumn:'', amountColumn:'', debitColumn:'', creditColumn:'', descriptionColumn:'',
-                memoColumn:'', referenceColumn:'', dateFormat:'', hasHeader:'', delimiter:'', moquiFormName:'', submitButton:''}"/>
+                memoColumn:'', referenceColumn:'', fileAccount:'', dateFormat:'', hasHeader:'', delimiter:'', moquiFormName:'', submitButton:''}"/>
         <error-response url="." parameter-map="{statementText:'', statementFile:''}"/>
     </transition>
     <transition name="commitStatementImport" method="post">
@@ -196,11 +196,14 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="paymentMethodId"><default-field><hidden/></default-field></field>
                         <field name="formatEnumId"><default-field title="Format">
                             <drop-down no-current-selected-key="SifBai2"><option key="SifBai2" text="BAI2"/>
-                                <option key="SifOfx" text="OFX or QFX"/><option key="SifCsv" text="CSV, with its columns below"/></drop-down></default-field></field>
+                                <option key="SifOfx" text="OFX or QFX"/><option key="SifCamt053" text="CAMT.053"/>
+                                <option key="SifQif" text="QIF, with its date format below"/><option key="SifCsv" text="CSV, with its columns below"/></drop-down></default-field></field>
                         <field name="statementFile"><default-field title="File"><file/></default-field></field>
+                        <field name="fileAccount"><default-field title="Account in the file" tooltip="QIF with several accounts: the name of one, or its place in the file">
+                            <text-line size="20"/></default-field></field>
                         <field name="dateColumn"><default-field title="Date column" tooltip="CSV: a column's name, or its number from 1">
                             <text-line size="12"/></default-field></field>
-                        <field name="dateFormat"><default-field title="Date format"><text-line size="12" default-value="yyyy-MM-dd"/></default-field></field>
+                        <field name="dateFormat"><default-field title="Date format" tooltip="CSV or QIF, such as yyyy-MM-dd or MM/dd/yyyy"><text-line size="12" default-value="yyyy-MM-dd"/></default-field></field>
                         <field name="amountColumn"><default-field title="Amount column" tooltip="CSV: signed amounts, or Debit and Credit columns">
                             <text-line size="12"/></default-field></field>
                         <field name="debitColumn"><default-field title="Debit column"><text-line size="12"/></default-field></field>
