@@ -457,8 +457,10 @@ feature("a sales shipment that is not ready is refused Ship with each blocker na
         })
     },
     then({shipped, status}) {
-        shipped.includes("EMPTY_PACKAGE")
-        shipped.includes("TRACKING_REQUIRED")
+        // each by its message, and no code in the middle of the line
+        shipped.includes("is empty; Package")
+        shipped.includes("has no label or tracking code")
+        !shipped.includes("TRACKING_REQUIRED")
         status == "ShipPacked"
     }
 })

@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         Mantle's invoice workflow, which checks the permission, the organization, the period, the lines and a hold:
         - Finalize, a customer invoice In Process: change#InvoiceState, as approve where the organization requires approval
           and the user may approve (the invoice's capabilities, get#InvoiceFinanceDetail), else refused with the reason;
-        - Send for Approval, an incoming bill: request#PayableApproval (notifies the approvers);
+        - Send for Approval, an incoming bill: request#PayableApproval (notifies the approvers, and says when there is no one else to tell);
         - Approve, an incoming or received bill: approve#Payable (clears the approval notices);
         - Cancel, a draft (a posted one is corrected by a credit), with its reason;
         - Hold, a bill not cancelled or paid: hold#Invoice with its reason and comment (INVOICE_HOLD in the organization);
@@ -62,7 +62,8 @@ along with this software (see the LICENSE.md file). If not, see
             const invoiceServices = 'mantle.account.InvoiceServices.'
             const ACTIONS = {
                 finalize: {verb: 'finalized', side: 'receivable', from: ['InvoiceInProcess'], service: invoiceServices + 'change#InvoiceState', keyed: true},
-                sendForApproval: {verb: 'sent for approval', side: 'payable', from: ['InvoiceIncoming'], service: invoiceServices + 'request#PayableApproval'},
+                sendForApproval: {verb: 'sent for approval', side: 'payable', from: ['InvoiceIncoming'], service: invoiceServices + 'request#PayableApproval',
+                    note: (out, invoiceId) => out.notifiedCount ? '' : ec.resource.expand('No one was told: nobody else who works for this organization may approve bill ${invoiceId}. Ask someone who may.', '', {invoiceId})},
                 approve: {verb: 'approved', side: 'payable', from: ['InvoiceIncoming', 'InvoiceReceived'], service: invoiceServices + 'approve#Payable', keyed: true},
                 cancel: {verb: 'cancelled', from: ['InvoiceInProcess', 'InvoiceIncoming', 'InvoiceReceived'],
                     service: invoiceServices + 'change#InvoiceState', parameters: {action: 'cancel', changeReason: changeReason}},
@@ -127,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                         parameters.action = as.action
                     }
                     if (action.keyed) parameters.operationKey = accountQueues.rowOperationKey('mi:', operationKey, invoiceId, parameters.action || selectedAction)
-                    items.push({label, service: action.service, parameters})
+                    items.push({label, service: action.service, parameters, note: action.note && (out => action.note(out, invoiceId))})
                 }
                 if (!action.batch) {
                     selection.run(items, action.verb)

@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The counts due in a facility and those in progress there, where the notice of the counts due opens (WarehouseCountsDue): what
     comes due by its schedule, whose stock reached zero, or what was asked for, from Mantle's find#DueCounts, each started here
     (template/product/CountEntry.js: create#Count and start#Count, or start#Count for one planned) and then entered on Enter
-    counts. -->
+    counts. The schedules themselves are set in IronStone Warehouse's Stock policies, linked where it is installed. -->
 <!-- hemp: mr-marble:outline/CountStock -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-include="false" default-menu-title="Counts due">
@@ -47,12 +47,16 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="oneFacility" from="!!facilityId"/>
         <set field="openCounts" from="found.inProgress || []"/>
+        <set field="schedulesInWarehouse" from="!!ec.factory.getComponentBaseLocations()?.['mr-boss'] &amp;&amp;
+                ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('STOCK_POLICY_MANAGE')"/>
     </actions>
     <widgets>
         <container-row><row-col lg="8" md="7">
             <container style="row items-center q-gutter-x-sm">
                 <label text="Counts due" type="h6"/>
                 <link url="findPhysicalInventory" text="Counts"/>
+                <link url="/qapps/Warehouse/Settings/StockPolicies/CountSchedule" url-type="plain" text="Schedules, in Warehouse"
+                        condition="schedulesInWarehouse" parameter-map="{facilityId:facilityId}"/>
             </container>
         </row-col><row-col lg="4" md="5">
             <!-- hemp: mr-marble:outline/CountStock#e0due -->

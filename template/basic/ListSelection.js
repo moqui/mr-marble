@@ -43,18 +43,20 @@ function kept(keep) {
 
 // Runs each item ({label, service, parameters}, or {label, refused} for a row the screen refuses itself) and reports it.
 // An item's check(results), when given, names a refusal the service answered without an error (an order held for credit
-// rather than approved).
-// verb is the past participle ("approved"). Returns {done, refused, results: [{label, ok, message}]}.
+// rather than approved); its note(results) gives words on one that was done (nobody was told), shown after it as a warning.
+// verb is the past participle ("approved"). Returns {done, refused, results: [{label, ok, message, note}]}.
 function run(items, verb) {
     const results = []
     for (const item of items) {
         let refusal = item.refused || null
+        let note = ""
         if (!refusal) {
             ec.message.pushErrors()
             try {
                 const out = ec.service.sync().name(item.service).parameters(item.parameters).requireNewTransaction(true).call()
                 if (ec.message.hasError()) refusal = ec.message.errors.join(" ")
                 else if (item.check) refusal = item.check(out || {}) || null
+                if (!refusal && item.note) note = item.note(out || {}) || ""
             } catch (err) {
                 refusal = String(err?.message ?? err)
             } finally {
@@ -62,9 +64,10 @@ function run(items, verb) {
                 ec.message.popErrors()
             }
         }
-        results.push({label: item.label, ok: !refusal, message: refusal || ""})
+        results.push({label: item.label, ok: !refusal, message: refusal || "", note})
         if (refusal) ec.message.addMessage(`${item.label} not ${verb}: ${refusal}`, "warning")
         else ec.message.addMessage(`${item.label} ${verb}`, "success")
+        if (note) ec.message.addMessage(note, "warning")
     }
     const done = results.filter(result => result.ok).length
     if (!items.length) ec.message.addMessage("Nothing selected", "warning")

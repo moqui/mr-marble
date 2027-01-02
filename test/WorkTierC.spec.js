@@ -396,6 +396,40 @@ feature("a rate of no project is of the user's organization, listed for them and
     }
 })
 
+feature("a stock request's items are its requester's on the request pages, and who may not change a request is not offered to", {
+    when() {
+        const requestId = "SPEC_WT_STK"
+        sys(() => make("mantle.request.Request", {
+            requestId,
+            organizationPartyId: ORG,
+            requestTypeEnumId: "RqtInventory",
+            statusId: "ReqDraft",
+            requestName: "Wt spec bins",
+            filedByPartyId: WORK
+        }))
+        const items = "apps/marble/Request/EditRequestItems"
+        const line = () => one("mantle.request.RequestItem", {requestId})
+        const own = asUser(WORK, () => act(items + "/addRequestItem", {requestId, description: "Bins", quantity: "2"}).errors)
+        const other = asUser(TRIAGE, () => [
+            act(items + "/addRequestItem", {requestId, description: "Shelves", quantity: "1"}),
+            act(items + "/updateRequestItem", {requestId, requestItemSeqId: line().requestItemSeqId, quantity: "9"}),
+            act(items + "/deleteRequestItem", {requestId, requestItemSeqId: line().requestItemSeqId})
+        ].map(out => out.errors))
+        const [request, lines] = asUser(TRIAGE, () => ["apps/marble/Request/EditRequest", items].map(path =>
+            String(ec.screen.makeTest().rootScreen(webroot).renderMode("html").render(path, {requestId}, null).output || "")))
+        return {own, other, line: line(), lines, request}
+    },
+    then({own, other, line, lines, request}) {
+        own == ""
+        other.every(errors => errors.includes("PERMISSION_DENIED"))
+        toDecimal(line.quantity).toNumber() == 2 && line.description == "Bins"
+        lines.includes("Bins")
+        !lines.includes("New Request Item") && !lines.includes("deleteRequestItem")
+        request.includes("Wt spec bins")
+        !request.includes("assignToMe") && !request.includes("Add Party")
+    }
+})
+
 feature("a purchase request's lines and parties are its requester's on the request pages, and not another's of the organization", {
     when() {
         const requestId = "SPEC_WT_PUR"

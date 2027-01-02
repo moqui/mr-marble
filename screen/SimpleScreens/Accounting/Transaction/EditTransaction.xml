@@ -195,7 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="h6" text="Transaction ${acctgTransId} · ${transPosted ? ec.l10n.localize('Posted') : ec.l10n.localize('Draft')} · ${orgName}${otherName ? ' → ' + otherName : ''} · ${typeEnum?.description ?? acctgTrans.acctgTransTypeEnumId ?? ''} · ${ec.l10n.format(acctgTrans.transactionDate, 'yyyy-MM-dd')} · ${ec.l10n.localize('Debit')} ${ec.l10n.formatCurrency(debitTotal, acctgTrans.amountUomId)} · ${ec.l10n.localize('Credit')} ${ec.l10n.formatCurrency(creditTotal, acctgTrans.amountUomId)}"/>
             <label text="Out of balance by ${ec.l10n.formatCurrency(debitTotal.subtract(creditTotal).abs(), acctgTrans.amountUomId)}" style="text-warning"
                     condition="debitTotal != null &amp;&amp; creditTotal != null &amp;&amp; toDecimal(debitTotal).compare(toDecimal(creditTotal)) != 0"/>
-            <label text="Not posted: ${acctgTrans.postingFailureCode}: ${acctgTrans.postingFailureMessage ?? ''}" style="text-warning"
+            <label text="Not posted: ${acctgTrans.postingFailureMessage || acctgTrans.postingFailureCode}" style="text-warning"
                     condition="!transPosted &amp;&amp; acctgTrans.postingFailureCode"/>
         </container>
 
@@ -210,8 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="PostFindingsSection" condition="postFindings?.length"><widgets>
                             <!-- hemp: mr-marble:outline/JournalEntries#eugz9 -->
                             <form-list name="PostFindings" list="postFindings" skip-form="true" paginate="false">
-                                <field name="code"><default-field title="Finding"><display/></default-field></field>
-                                <field name="message"><default-field><display/></default-field></field>
+                                <field name="message"><default-field title="Finding"><display/></default-field></field>
                             </form-list>
                         </widgets></section>
                         <section name="PostFormSection" condition="postReview.valid"><widgets>
