@@ -66,6 +66,8 @@ along with this software (see the LICENSE.md file). If not, see
         page to decide on. -->
     <moqui.security.user.NotificationTopicLink topic="PurchaseOrderApproval" topicLinkId="MARBLE" sequenceNum="50"
             linkTemplate="${sourceEntityName === 'mantle.order.OrderHeader' ? '/qapps/marble/Order/OrderDetail?orderId=' + encodeURIComponent(sourceId) : ''}"/>
+    <moqui.security.user.NotificationTopicLink topic="PurchaseApprovalRefused" topicLinkId="MARBLE" sequenceNum="50"
+            linkTemplate="${sourceEntityName === 'mantle.order.OrderHeader' ? '/qapps/marble/Order/OrderDetail?orderId=' + encodeURIComponent(sourceId) : sourceKind === 'PasSupplier' ? '/qapps/marble/Supplier/EditSupplier?partyId=' + encodeURIComponent(sourceId) + '&amp;organizationPartyId=' + encodeURIComponent(organizationPartyId) : ''}"/>
     <!-- The same for the other notices of mr-mantle about a record that Marble has a page of: it opens there for a recipient who may
         not open the topic's own link, where there is one. A link is made of values the notice's message has
         (test/LinkTargets.spec.js checks that each page takes its parameter). -->
@@ -96,6 +98,8 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.user.NotificationTopicLink topic="PaymentApproval" topicLinkId="MARBLE" sequenceNum="50"
             linkTemplate="/qapps/marble/Accounting/Payment/EditPayment?paymentId=${encodeURIComponent(paymentId)}"/>
     <moqui.security.user.NotificationTopicLink topic="PaymentValidation" topicLinkId="MARBLE" sequenceNum="50"
+            linkTemplate="/qapps/marble/Accounting/Payment/EditPayment?paymentId=${encodeURIComponent(paymentId)}"/>
+    <moqui.security.user.NotificationTopicLink topic="PaymentValidationRefused" topicLinkId="MARBLE" sequenceNum="50"
             linkTemplate="/qapps/marble/Accounting/Payment/EditPayment?paymentId=${encodeURIComponent(paymentId)}"/>
     <!-- with no payment, or for one that was never saved (unsaved, with the id it would have had), it is about the gateway's
         transactions, which have no page of their own here -->
