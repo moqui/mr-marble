@@ -372,7 +372,8 @@ Physical Inventory has two more pages, for who may count (`STOCK_COUNT`, held by
 **Counts due**, from Find Physical Inventory's Due, lists what is due in a facility by its count schedules or was asked for, with
 Start, and the counts in progress. **Enter counts**, from there or from the count's own page, takes one open line after the other on
 a phone or at a desk: the number and Enter. A line sent back to be counted again is entered there too. On a blind count neither page
-shows what the records say. Marble has no screen for the count schedules: they are made in BOSS's Warehouse, or loaded as data.
+shows what the records say. Marble has no screen for the count schedules: they are made in BOSS's Warehouse,
+where it is installed (Counts due links there for who may change them), or loaded as data.
 
 The notice of the counts due opens Counts due for who may not open it in BOSS's Warehouse. The seed load below brings its link.
 
