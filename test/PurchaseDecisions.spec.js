@@ -141,6 +141,8 @@ feature("the entry row of a draft purchase order keeps the price entered with it
         return asUser(BUYER, () => {
             const {orderId} = serve("mantle.order.PurchaseServices.create#PurchaseOrder", {organizationPartyId: ORG, vendorPartyId: SUPPLIER})
             const line = {orderId, orderPartSeqId: "01", productId: PRODUCT, quantity: "4", unitAmount: "6.5"}
+            const noReason = post("addLine", line)
+            const afterNoReason = rows("mantle.order.OrderItem", {orderId}).length
             const added = post("addLine", Object.assign(line, {priceOverrideReason: "Spring offer"}))
             const items = rows("mantle.order.OrderItem", {orderId})
             // the reason stays with the price it was given for
@@ -149,10 +151,11 @@ feature("the entry row of a draft purchase order keeps the price entered with it
                 serve("mantle.order.PurchaseServices.store#PurchaseOrderItem", {orderId, orderItemSeqId, unitAmount, lastUpdatedStamp})
                 return rows("mantle.order.OrderItem", {orderId})[0].priceOverrideReason
             }
-            return {added, items, reasons: [reasonAt("6.5"), reasonAt("9")]}
+            return {noReason, afterNoReason, added, items, reasons: [reasonAt("6.5"), reasonAt("9")]}
         })
     },
-    then({added, items, reasons}) {
+    then({noReason, afterNoReason, added, items, reasons}) {
+        noReason.errors.includes("PRICE_REASON_REQUIRED") && afterNoReason == 0
         reasons == ["Spring offer", null]
         added.errors == "" && items.length == 1
         items[0].unitAmount == 6.5 && items[0].priceOverrideReason == "Spring offer"
