@@ -1206,6 +1206,7 @@ feature("a count that is due is started once, entered line by line, blind, and s
         const plannedStart = asUser(STOCK, () => selected(PAGE + "/startCount", {physicalInventoryId: planned}))
         return {
             due,
+            warehouse: !!ec.factory.getComponentBaseLocations()["mr-boss"],
             started,
             counts,
             page,
@@ -1234,6 +1235,8 @@ feature("a count that is due is started once, entered line by line, blind, and s
     then(r) {
         r.due.errors == "" && !r.due.output.includes("Error rendering")
         r.due.output.includes("Location COUNT1") && r.due.output.includes("Count every few days")
+        // the schedules are set in IronStone Warehouse
+        r.due.output.includes("/qapps/Warehouse/Settings/StockPolicies/CountSchedule?facilityId=") == r.warehouse
         r.started.every(({errors}) => errors == "")
         r.counts.length == 1 && r.counts[0].isBlind == "Y"
         r.page.errors == "" && !r.page.output.includes("Error rendering")

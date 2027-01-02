@@ -157,7 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- why each action is closed, but a staged release when nothing is short -->
             <set field="refusedText" from="Array.from(lifecycle?.actions || []).filter(row =&gt; (!row.allowed || !row.permitted) &amp;&amp;
                     !(['requestStaged', 'approveStaged'].includes(row.action) &amp;&amp; row.reasonCode == 'NO_SHORTAGE'))
-                    .map(row =&gt; row.label + ': ' + (!row.permitted ? 'needs permission' : (row.reasonCode + ' ' + (row.message || '')))).join(' · ')"/>
+                    .map(row =&gt; row.label + ': ' + (!row.permitted ? 'needs permission' : (row.message || row.reasonCode))).join(' · ')"/>
             <set field="materialRows" from="Array.from(materials?.materialRows || [])"/>
             <set field="outputRows" from="Array.from(order?.lines || []).filter(line =&gt; line.lineRoleEnumId != 'PrlrMaterial')"/>
             <set field="issuanceRows" from="Array.from(order?.issuances || [])"/>
@@ -203,7 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-single>
                     </container-dialog>
                     <container-dialog id="CompleteRunDialog" button-text="Complete" shortcut="C" condition="act.complete?.permitted &amp;&amp; run.statusId == 'WeInProgress'">
-                        <label text="${act.complete?.allowed ? 'Ready to complete.' : (act.complete?.reasonCode + ': ' + (act.complete?.message || ''))}" type="p"/>
+                        <label text="${act.complete?.allowed ? 'Ready to complete.' : (act.complete?.message || act.complete?.reasonCode || '')}" type="p"/>
                         <!-- hemp: mr-marble:outline/ProductionOrders#ep39e -->
                         <form-single name="CompleteRunForm" transition="transitionRun">
                             <field name="workEffortId"><default-field><hidden/></default-field></field>

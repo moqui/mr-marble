@@ -419,6 +419,55 @@ feature("as a Money user, an action on the selected invoices finalizes one and r
     }
 })
 
+feature("as a Money user, a bill sent for approval says so, and that nobody was told where no one else may approve it", {
+    when() {
+        const agent = {
+            relationshipTypeEnumId: "PrtAgent",
+            fromPartyId: MONEY,
+            toPartyId: ORG,
+            toRoleTypeId: "OrgInternal",
+            fromDate: 0
+        }
+        const {partyRelationshipId} = make("mantle.party.PartyRelationship", agent)
+        const bills = [SELLER, ORG].map((toPartyId, at) => {
+            const invoiceId = "SPEC_FWQ_BILL_ASK" + at
+            make("mantle.account.invoice.Invoice", {
+                invoiceId,
+                invoiceTypeEnumId: "InvoiceSales",
+                fromPartyId: SUPPLIER,
+                toPartyId,
+                statusId: "InvoiceIncoming",
+                invoiceDate: new Date(),
+                currencyUomId: "USD"
+            })
+            make("mantle.account.invoice.InvoiceItem", {
+                invoiceId,
+                invoiceItemSeqId: "01",
+                itemTypeEnumId: "ItemProduct",
+                description: "Fwq spec line",
+                quantity: 1,
+                amount: 10
+            })
+            return invoiceId
+        })
+        try {
+            const path = "apps/marble/Accounting/Invoice/FindInvoice/actOnSelected"
+            const [told, untold] = asUser(MONEY, () =>
+                bills.map(selectedInvoiceIds => act(path, {selectedInvoiceIds, selectedAction: "sendForApproval", keep: "{}"}))
+            )
+            return {told, untold}
+        } finally {
+            sys(() => ec.entity.find("mantle.party.PartyRelationship").condition({partyRelationshipId}).deleteAll())
+        }
+    },
+    then({told, untold}) {
+        told.errors == "" && untold.errors == ""
+        told.messages == ["Invoice SPEC_FWQ_BILL_ASK0 sent for approval"]
+        untold.messages.length == 2 && untold.messages[0] == "Invoice SPEC_FWQ_BILL_ASK1 sent for approval"
+        untold.messages[1].startsWith("No one was told") && untold.messages[1].includes("approve bill SPEC_FWQ_BILL_ASK1.")
+    }
+})
+
 feature("as a Money user, an action on the selected payments reports each, another organization's not found", {
     when() {
         return asUser(MONEY, () =>

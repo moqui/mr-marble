@@ -387,6 +387,11 @@ function addLine(p, kind, orderPart) {
         return failed() ? null : stored.orderItemSeqId
     }
     if (kind?.purchase && orderPart?.statusId === "OrderOpen") {
+        // as a line's edit asks for it (updateLine); BOSS's form of the same service does not
+        if (!blank(p.unitAmount) && !text(p.priceOverrideReason)) {
+            ec.message.addError("PRICE_REASON_REQUIRED: " + ec.l10n.localize("Give the reason for the entered price"))
+            return null
+        }
         const stored = service("mantle.order.PurchaseServices.store#PurchaseOrderItem", {
             orderId,
             productId: text(p.productId),

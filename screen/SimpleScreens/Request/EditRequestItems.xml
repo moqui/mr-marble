@@ -19,10 +19,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="requestId" required="true"/>
 
     <!-- the lines of an organization's purchase request are Purchasing's: its requester's or a buyer's, fixed once approved but
-        for a line's supplier (Mantle's store# and delete#PurchaseRequestItem); another request's are written as they are. A change
-        is of the fields it gives (an empty one is cleared) -->
+        for a line's supplier (Mantle's store# and delete#PurchaseRequestItem); a stock request's are changed by who raised it or
+        plans the stock (InventoryRequests.js); another request's are written as they are. A change is of the
+        fields it gives (an empty one is cleared) -->
     <transition name="addRequestItem" method="post"><actions>
             <set field="purchase" from="ec.resource.script('component://mr-mantle/service/mantle/request/PurchaseRequests.js').governs(requestId)"/>
+            <script>ec.resource.script('component://mr-mantle/service/mantle/request/InventoryRequests.js').requireItems(requestId)</script>
             <script>ec.resource.script('component://mr-mantle/service/mantle/ledger/EntityLib.js').requirePersonQuantity({quantity, maximumAmount})</script>
             <service-call name="${purchase ? 'mantle.request.RequestServices.store#PurchaseRequestItem' : 'create#mantle.request.RequestItem'}"
                     in-map="{requestId:requestId, requiredByDate:requiredByDate, productId:productId, quantity:quantity,
@@ -31,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/></transition>
     <transition name="updateRequestItem" method="post"><actions>
             <set field="purchase" from="ec.resource.script('component://mr-mantle/service/mantle/request/PurchaseRequests.js').governs(requestId)"/>
+            <script>ec.resource.script('component://mr-mantle/service/mantle/request/InventoryRequests.js').requireItems(requestId)</script>
             <script>ec.resource.script('component://mr-mantle/service/mantle/ledger/EntityLib.js').requirePersonQuantity({quantity, maximumAmount})</script>
             <service-call name="${purchase ? 'mantle.request.RequestServices.store#PurchaseRequestItem' : 'update#mantle.request.RequestItem'}"
                     in-map="Object.fromEntries(Object.entries({requestId, requestItemSeqId, requiredByDate, productId, quantity, maximumAmount,
@@ -39,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/></transition>
     <transition name="deleteRequestItem" method="post"><actions>
             <set field="purchase" from="ec.resource.script('component://mr-mantle/service/mantle/request/PurchaseRequests.js').governs(requestId)"/>
+            <script>ec.resource.script('component://mr-mantle/service/mantle/request/InventoryRequests.js').requireItems(requestId)</script>
             <service-call name="${purchase ? 'mantle.request.RequestServices.delete#PurchaseRequestItem' : 'delete#mantle.request.RequestItem'}"
                     in-map="{requestId:requestId, requestItemSeqId:requestItemSeqId}"/>
         </actions>
@@ -56,10 +60,11 @@ along with this software (see the LICENSE.md file). If not, see
         <entity-find entity-name="mantle.request.RequestParty" list="customerRpList">
             <date-filter/><econdition field-name="requestId"/><econdition field-name="roleTypeId" value="Customer"/></entity-find>
         <set field="customerRp" from="customerRpList?.[0]"/>
+        <set field="mayChangeItems" from="ec.resource.script('component://mr-mantle/service/mantle/request/InventoryRequests.js').mayChangeItems(requestId)"/>
     </actions>
     <widgets>
         <context record-entity="mantle.request.Request" record-id="${requestId}" title="Request ${requestId}"/>
-        <container-dialog id="NewRequestItem" button-text="New Request Item">
+        <container-dialog id="NewRequestItem" button-text="New Request Item" condition="mayChangeItems">
             <!-- hemp: mr-marble:outline/Requests#esrfm -->
             <form-single name="NewRequestItemForm" transition="addRequestItem">
                 <field name="requestId"><default-field><hidden/></default-field></field>
@@ -114,11 +119,11 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="supplierPartyId"><default-field title="Supplier"><drop-down allow-empty="true">
                 <dynamic-options transition="searchPartyList" server-search="true" min-length="2" parameter-map="{roleTypeId:'Supplier'}"/>
             </drop-down></default-field></field>
-            <field name="submit"><default-field>
+            <field name="submit"><conditional-field condition="mayChangeItems">
                 <submit text="Update"/>
                 <link url="deleteRequestItem" text="Delete" confirmation="Delete item?"
                         parameter-map="{requestId:requestId, requestItemSeqId:requestItemSeqId}"/>
-            </default-field></field>
+            </conditional-field><default-field><ignored/></default-field></field>
         </form-list>
     </widgets>
 </screen>

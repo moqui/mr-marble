@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                         ec.message.addMessage(`${label}: an earlier request got no answer and its gateway cannot be asked; Send Again, on the shipment's Packages, sends it again`, 'warning')
                     else if (row.state === 'unknown' || row.state === 'pending')
                         ec.message.addMessage(`${label}: no answer yet (${row.reasonCode || row.state}); asked again before any new label is bought`, 'warning')
-                    else ec.message.addMessage(`${label}: ${row.reasonCode || ''} ${row.message || ''}`.trim(), 'warning')
+                    else ec.message.addMessage(`${label}: ${row.message || row.reasonCode || ''}`, 'warning')
                 }
             ]]></script>
         </actions>
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                 for (const row of Array.from(refunded?.result?.packages || [])) {
                     const label = `Package ${row.shipmentPackageSeqId}`
                     if (row.state === 'done') ec.message.addMessage(`${label}: label refunded`, 'success')
-                    else ec.message.addMessage(`${label}: ${row.reasonCode || row.state} ${row.message || ''}`.trim(), 'warning')
+                    else ec.message.addMessage(`${label}: ${row.message || row.reasonCode || row.state}`, 'warning')
                 }
             ]]></script>
         </actions>

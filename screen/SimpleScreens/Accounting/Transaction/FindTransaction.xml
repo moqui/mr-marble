@@ -125,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
                         description: trans?.description, debitTotal: out?.debitTotal, creditTotal: out?.creditTotal, valid: !!out?.valid,
                         readyText: ec.l10n.localize(out?.valid ? 'Ready' : 'Not ready'),
                         // a review that is no longer valid names why; one that expired or whose entry changed has no finding of its own
-                        findingsText: Array.from(out?.findings ?? []).map((row) => [row.code, row.message].filter((part) => part).join(': ')).join('; ')
+                        findingsText: Array.from(out?.findings ?? []).map((row) => row.message || row.code).join('; ')
                             || (out?.valid ? '' : ec.l10n.localize('The review expired or the entry changed since: review it again'))})
                 }
             ]]></script>

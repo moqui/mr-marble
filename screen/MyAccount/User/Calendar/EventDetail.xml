@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
             // one of a series that was changed on its own moves alone, and a series all of it
             const alone = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).count() > 0
             const out = run('mantle.work.EventServices.update#EventOccurrence', {workEffortId, scope: alone ? 'this' : 'all',
-                start: minute(time.start), end: minute(time.end), allDay: 'N'})
+                startDate: time.start, endDate: time.end, allDay: 'N'})
             if (!ec.message.hasError()) warn(out)
         ]]></script></actions>
         <default-response url="."/></transition>

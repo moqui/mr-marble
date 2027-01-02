@@ -528,6 +528,18 @@ feature("EventDetail moves an event and its room to a free time, and refuses all
         const bookings = sys(() =>
             Array.from(ec.entity.find("mantle.work.effort.WorkEffortFacility").condition({workEffortId}).list()).map(row => row.statusId)
         )
+        // an hour from half an hour before the clocks go back: by the clock it ends where it starts
+        const clockBack = (() => {
+            const own = ec.user.timeZone
+            ec.user.setTimeZone("America/Chicago")
+            try {
+                const out = save({...form, estimatedStartDate: "2027-11-07 01:30", estimatedWorkDuration: "1"})
+                return [out.errors, out.now[1], out.now[2], out.hours]
+            } finally {
+                ec.user.setTimeZone(own)
+                save({...form, estimatedStartDate: "2027-06-08 15:00"})
+            }
+        })()
         // a meeting that was held: its plan is changed, and the times it had stay
         sys(() =>
             ec.entity
@@ -538,9 +550,10 @@ feature("EventDetail moves an event and its room to a free time, and refuses all
                 .update()
         )
         const held = save({...form, estimatedStartDate: "2027-06-08 15:30"})
-        return {renamed, typed, refused, moved, longer, same, later, held, bookings}
+        return {renamed, typed, refused, moved, longer, same, later, clockBack, held, bookings}
     },
-    then({renamed, typed, refused, moved, longer, same, later, held, bookings}) {
+    then({renamed, typed, refused, moved, longer, same, later, clockBack, held, bookings}) {
+        clockBack == ["", "01:30", "01:30", 1]
         renamed.errors == "" && renamed.now == ["Named", "10:00", "11:30"]
         typed.errors == "" && typed.warned == 0 && typed.hours == 1.5 && typed.now == renamed.now
         refused.errors.split(" is booked then: ").length == 2 && refused.now == ["Named", "10:00", "11:30"]

@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.shipment.WarehouseTaskServices.track#PackageLabels" out-map="tracked"
                     in-map="{shipmentIds:ec.resource.script('component://mr-marble/template/basic/ListSelection.js').keys(selectedShipmentIds || shipmentId)}"/>
             <script>ec.resource.script('component://mr-marble/template/basic/ListSelection.js').report(Array.from(tracked.results || [])
-                .map(row =&gt; ({label: 'Shipment ' + row.shipmentId, ok: row.ok, message: (row.reasonCode ? row.reasonCode + ': ' : '') + (row.message || '')})),
+                .map(row =&gt; ({label: 'Shipment ' + row.shipmentId, ok: row.ok, message: row.message || row.reasonCode || ''})),
                 'tracking refreshed')</script>
         </actions>
         <default-response url="."/>
@@ -128,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                     condition="guardedShip &amp;&amp; shipment.statusId == 'ShipPacked'">
                 <label text="Not ready to ship:" type="strong" style="text-danger" condition="!canShip"/>
                 <section-iterate name="ShipBlockers" list="shipBlockers" entry="blocker"><widgets>
-                    <label text="${blocker.code}: ${blocker.message}" type="p" style="text-danger"/>
+                    <label text="${blocker.message || blocker.code}" type="p" style="text-danger"/>
                 </widgets></section-iterate>
                 <label text="Ship the shipment? If a Shipment Shipped email is configured it is sent to the customer."
                         type="p" condition="canShip"/>

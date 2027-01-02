@@ -372,7 +372,8 @@ Physical Inventory has two more pages, for who may count (`STOCK_COUNT`, held by
 **Counts due**, from Find Physical Inventory's Due, lists what is due in a facility by its count schedules or was asked for, with
 Start, and the counts in progress. **Enter counts**, from there or from the count's own page, takes one open line after the other on
 a phone or at a desk: the number and Enter. A line sent back to be counted again is entered there too. On a blind count neither page
-shows what the records say. Marble has no screen for the count schedules: they are made in BOSS's Warehouse, or loaded as data.
+shows what the records say. Marble has no screen for the count schedules: they are made in BOSS's Warehouse,
+where it is installed (Counts due links there for who may change them), or loaded as data.
 
 The notice of the counts due opens Counts due for who may not open it in BOSS's Warehouse. The seed load below brings its link.
 
@@ -400,3 +401,18 @@ A notice goes to who holds its permission, and opens in Marble only for who may 
 open it for Full, or for who has a second group: a credit hold to release is told to Money, which has no Order screens; a bill's
 match exception to Buy, which has no Accounting; and a production run's cost to review to Money, which has no Manufacturing. The
 others keep the topic's own link, as before.
+
+## The notices of a refused purchase approval and payment open in Marble (January 2027)
+
+Who asked for the approval of a purchase, or proposed a payment that needs validation, is told when it was refused, and why. The notice
+opens the order, the supplier or the payment in Marble for who may not open it in BOSS. Marble's links are seed data, and the topics are
+Mantle's initial data. With the server stopped, load both (mr-mantle `docs/Upgrading.md` says what its files write, and that
+Accounting.xml starts the job that removes the gateway cards of ended payment methods):
+
+```
+moqui load types=seed
+moqui load location=runtime/components/addon/mr-mantle/data/15-seed-initial/Purchasing.xml
+moqui load location=runtime/components/addon/mr-mantle/data/15-seed-initial/Accounting.xml
+```
+
+A new line of a draft purchase order with an entered price asks for the reason of the price, as an edit of the line does.

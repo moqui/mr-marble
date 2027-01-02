@@ -167,6 +167,10 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script>
         <set field="requestProjectList" from="ec.resource.script('component://mr-marble/template/work/WorkScreens.js').projectList()"/>
         <set field="canConvertProject" from="ec.user.hasPermission('PROJECT_MANAGE')"/>
+        <!-- the parties are offered for change only to who may (an approved purchase request still takes an assignee) -->
+        <set field="requestParties" from="ec.resource.script('component://mr-mantle/service/mantle/request/RequestPartyPeriods.js')"/>
+        <set field="mayAssign" from="requestParties.mayChange(requestId, 'Assignee')"/>
+        <set field="mayChangeParties" from="mayAssign &amp;&amp; requestParties.mayChange(requestId, null)"/>
         <!-- the Parties box's count, before its list (found inside the box) is read -->
         <entity-find-count entity-name="mantle.request.RequestParty" count-field="requestPartyCount">
             <date-filter/><econdition field-name="requestId"/></entity-find-count>
@@ -179,7 +183,8 @@ along with this software (see the LICENSE.md file). If not, see
         <status-bar id="RequestStatusBar" status-id="${request?.statusId ?? ''}" transition="updateStatus" parameter-map="{requestId:requestId}"
                 allowed-status-ids="${requestNextIds}" confirm="false" title="Request ${requestId}"/>
         <container id="RequestActions" style="m-record-actions">
-            <link url="assignToMe" text="Assign to me" link-type="hidden-form" shortcut="m" condition="assignToRp?.partyId != ec.user.userAccount?.partyId"/>
+            <link url="assignToMe" text="Assign to me" link-type="hidden-form" shortcut="m"
+                    condition="mayAssign &amp;&amp; assignToRp?.partyId != ec.user.userAccount?.partyId"/>
             <container-dialog id="MakeTaskDialog" button-text="Make task" shortcut="T">
                 <!-- hemp: mr-marble:outline/Requests#ep7yh -->
                 <form-single name="MakeTaskForm" transition="makeTask">
@@ -352,7 +357,7 @@ along with this software (see the LICENSE.md file). If not, see
             <section-include name="StatusHistorySection" location="component://mr-marble/template/basic/StatusWidgets.xml"/>
 
             <container-box id="PartiesBox" initial="closed"><box-header title="Parties (${requestPartyCount})"/><box-toolbar>
-                <container-dialog id="AddPartyDialog" button-text="Add Party">
+                <container-dialog id="AddPartyDialog" button-text="Add Party" condition="mayAssign">
                     <!-- hemp: mr-marble:outline/Requests#e4cof -->
                     <form-single name="AddPartyForm" transition="addParty">
                         <field name="requestId"><default-field><hidden/></default-field></field>
@@ -393,7 +398,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <!-- <field name="username"><default-field><link url="editParty" text="${username}" link-type="anchor" condition="username"/></default-field></field> -->
 
                     <!-- <field name="receiveNotifications"><default-field title="Notify"><display/></default-field></field> -->
-                    <field name="submitButton"><default-field title=""><submit icon="fa fa-trash"/></default-field></field>
+                    <field name="submitButton"><conditional-field title="" condition="roleTypeId === 'Assignee' ? mayAssign : mayChangeParties">
+                        <submit icon="fa fa-trash"/></conditional-field><default-field title=""><ignored/></default-field></field>
                 </form-list>
             </box-body-nopad></container-box>
 
