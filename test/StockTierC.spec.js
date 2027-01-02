@@ -557,7 +557,7 @@ feature(
             !tracking.output.includes("Error rendering")
             tracking.output.includes("ST3-01")
             tracking.output.includes("Record delivery")
-            refreshed.messages.includes("Shipment SPEC_ST3_SHP not tracking refreshed: NO_GATEWAY")
+            refreshed.messages.includes("Shipment SPEC_ST3_SHP not tracking refreshed: No gateway tracks this shipment")
             noEvidence.includes("EVIDENCE_REQUIRED")
             first == ""
             afterFirst == "ShipShipped"
