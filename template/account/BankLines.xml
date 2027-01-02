@@ -199,7 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <option key="SifOfx" text="OFX or QFX"/><option key="SifCamt053" text="CAMT.053"/>
                                 <option key="SifQif" text="QIF, with its date format below"/><option key="SifCsv" text="CSV, with its columns below"/></drop-down></default-field></field>
                         <field name="statementFile"><default-field title="File"><file/></default-field></field>
-                        <field name="fileAccount"><default-field title="Account in the file" tooltip="QIF with several accounts: the name of one, or its place in the file">
+                        <field name="fileAccount"><default-field title="Account in the file" tooltip="A file with several accounts that fit: the name of one, or its place in the file">
                             <text-line size="20"/></default-field></field>
                         <field name="dateColumn"><default-field title="Date column" tooltip="CSV: a column's name, or its number from 1">
                             <text-line size="12"/></default-field></field>
