@@ -54,6 +54,12 @@ along with this software (see the LICENSE.md file). If not, see
             const shown = Array.from(openRequestList).filter(row => !recordScope.requestHidden(row.requestId))
             const changeable = new Set(requestParties.changeable(shown.map(row => row.requestId), 'Assignee'))
             openRequestList = shown.filter(row => changeable.has(row.requestId))
+            // and a row is changed only where its request's party of that role may be
+            const ofRole = {}
+            for (const row of rapList) (ofRole[row.roleTypeId] ??= []).push(row.requestId)
+            const mayUpdate = Object.fromEntries(Object.entries(ofRole).map(([roleTypeId, ids]) =>
+                [roleTypeId, new Set(requestParties.changeable(ids, roleTypeId))]))
+            rapList = rapList.map(row => Object.assign({}, row.getMap(), {mayUpdate: mayUpdate[row.roleTypeId].has(row.requestId)}))
         ]]></script>
     </actions>
     <widgets>
@@ -88,7 +94,6 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- hemp: mr-marble:outline/PartyActivity#e77c4 -->
         <form-list name="UpdateUserForm" list="rapList" transition="updateUser">
-            <row-actions><set field="mayUpdate" from="requestParties.mayChange(requestId, roleTypeId)"/></row-actions>
             <field name="requestPartyId"><default-field><hidden/></default-field></field>
             <field name="partyId"><default-field><hidden/></default-field></field>
 

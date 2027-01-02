@@ -137,6 +137,10 @@ feature("an HR case and a hidden work order are in no Party tab, Add to Request 
         make("mantle.party.Party", {partyId: "SPEC_RSS_OTHER", partyTypeEnumId: "PtyPerson"})
         make("mantle.party.Person", {partyId: "SPEC_RSS_OTHER", firstName: "Spec", lastName: "Other"})
         make("mantle.request.RequestParty", {requestId: HR_CASE, partyId: "SPEC_RSS_OTHER", roleTypeId: "Watcher", fromDate: now})
+        // and on a request that the user filed, which is a row of the list
+        make("mantle.request.Request", {requestId: "SPEC_RSS_SHOWN", organizationPartyId: "ORG_ZIZI_RETAIL", requestTypeEnumId: "RqtBugFix",
+            statusId: "ReqSubmitted", requestName: "SPECRSS window sticks", filedByPartyId: PLAIN})
+        make("mantle.request.RequestParty", {requestId: "SPEC_RSS_SHOWN", partyId: "SPEC_RSS_OTHER", roleTypeId: "Watcher", fromDate: now})
         make("mantle.work.effort.WorkEffortParty", {workEffortId: "SPEC_RSS_WO2", partyId: "SPEC_RSS_OTHER", roleTypeId: "Assignee",
             statusId: "WeptAssigned", fromDate: now})
         const render = (path, parameters) => {
@@ -162,6 +166,9 @@ feature("an HR case and a hidden work order are in no Party tab, Add to Request 
         requests.errors == "" && tasks.errors == "" && milestone.errors == "" && project.errors == ""
         !requests.output.includes("SPECRSS harassment complaint")
         !requests.output.includes("SPECRSS pump leak")
+        !requests.output.includes("Error rendering") && requests.output.includes("SPECRSS window sticks")
+        // the row is offered for change
+        /<form[^>]*UpdateUserForm[^]*>\s*Update\s*</.test(requests.output)
         !tasks.output.includes("SPECRSS furnace repair")
         !project.output.includes("SPECRSS furnace repair")
         milestone.output.includes("SPECRSS milestone")
